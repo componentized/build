@@ -2591,9 +2591,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-pkg-client"
-version = "0.16.2"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "347bf698fa2e9e98b6d09434becbd621bf8d69e7062fd1c047e8936e98bbbf61"
+checksum = "053cc2586c59927432fe44f515413c55f4f389c2a04f5389fc4c22870d84a37d"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2624,9 +2624,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-pkg-common"
-version = "0.16.2"
+version = "0.16.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8fa294801b40f1913452a4dcc07c28f3d64a5ff3596a3280a0fb659d99e4c16"
+checksum = "838aa23a78c6f7dee84e848a06aabf12aa206d500cf188bb009bd44799dafd18"
 dependencies = [
  "anyhow",
  "base16ct",
