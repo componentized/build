@@ -19,11 +19,14 @@ fail() {
 # a repository with the build's files, and tools overriding those the build provides: older, the
 # same and newer than the build's, and one only the repository uses
 mkdir -p "$repo/build/scripts" "$repo/tools"
-# an older copy of the script, the sync replaces it while it runs
+# an older copy of the script, the sync replaces it while it runs, and runs the release's copy to do
+# the update, the older copy would record the wrong version
 # shellcheck disable=SC2016
-sed '2i\
+sed -e '2i\
 # an older version, longer than the version synced, bash would continue reading it at the wrong place
-' "$root/build/scripts/update-build.sh" > "$repo/build/scripts/update-build.sh"
+' -e 's|^echo "\$version" > build/VERSION$|echo older > build/VERSION|' \
+    "$root/build/scripts/update-build.sh" > "$repo/build/scripts/update-build.sh"
+grep -qxF 'echo older > build/VERSION' "$repo/build/scripts/update-build.sh" || fail "unable to make an older copy of the script"
 chmod +x "$repo/build/scripts/update-build.sh"
 # the workflow of the build before it moved into build/, with the repository's current version
 mkdir -p "$repo/.github/workflows"

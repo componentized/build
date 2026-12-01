@@ -115,6 +115,23 @@ if [[ ! -f "$source/SYNC" ]]; then
     exit 1
 fi
 
+# the release's copy of this script does the update when it differs from this one, it may update
+# more than this one knows of, e.g. a file a newer build syncs differently, so a single update brings
+# the repository fully up to the release. It's put in place and run with the source already
+# downloaded and the version found, this script cleans up once it's done.
+self=build/scripts/update-build.sh
+if [[ -f "$source/$self" ]] && ! cmp -s "$source/$self" "$self"; then
+    mkdir -p "$(dirname "$self")"
+    cp "$source/$self" "$self.tmp"
+    chmod 755 "$self.tmp"
+    # moved into place rather than overwritten, this script is still running
+    mv "$self.tmp" "$self"
+    echo "updated ${self}, running it to update the build"
+    status=0
+    BUILD_SOURCE="$source" bash "$self" "$version" || status=$?
+    exit "$status"
+fi
+
 # the line of a synced file the repository keeps current, the default version of the bump-version
 # workflow, e.g. `default: "0.1.0-dev" # the current version, kept current by
 # build/scripts/bump-version.sh`. Its value is the repository's own, left out of the checksum.
