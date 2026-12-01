@@ -25,7 +25,7 @@ tools/Cargo.toml           repository-owned and optional, the repository's own t
 
 ### Updating
 
-`make update-build` updates to the latest release, `make update-build BUILD_VERSION=v0.2.0` to a given one. It removes the files synced from the previous version, copies in the release's files, and writes `build/VERSION` and `build/MANIFEST`.
+`make update-build` updates to the latest release, `make update-build BUILD_VERSION=v0.2.0` to a given one. It removes the files synced from the previous version, copies in the release's files, and writes `build/VERSION` and `build/MANIFEST`. When the release's `build/scripts/update-build.sh` differs from the repository's, the repository's puts it in place and runs it to do the update, so the release's update logic applies in a single run.
 
 A change not yet released is synced from a branch, tag, commit or other ref of componentized/build, e.g. `make update-build BUILD_VERSION=main` or `BUILD_VERSION=refs/pull/23/head`, recorded as its commit in `build/VERSION`. Without `BUILD_VERSION`, a repository synced from a commit stays on it until a release is newer: one that includes the commit, or, for a commit of a pull request merged by a squash, one committed after it.
 
