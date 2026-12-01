@@ -35,7 +35,7 @@ jobs:
         env:
           CLIENT_ID: ${{ secrets.CUSTODIAN_CLIENT_ID }}
           PRIVATE_KEY: ${{ secrets.CUSTODIAN_PRIVATE_KEY }}
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - name: Update build
@@ -57,7 +57,7 @@ jobs:
       - name: Create custodian app token
         if: steps.release.outputs.version != steps.release.outputs.current
         id: app-token
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ secrets.CUSTODIAN_CLIENT_ID }}
           private-key: ${{ secrets.CUSTODIAN_PRIVATE_KEY }}
