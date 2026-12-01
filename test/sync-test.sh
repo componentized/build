@@ -54,7 +54,7 @@ BUILD_SOURCE="$root" "$repo/build/scripts/update-build.sh" v0.0.0-test
 while read -r path; do
     # compared but for the repository's current version below
     [[ -z "$path" || "$path" == \#* || "$path" == .github/workflows/bump-version.yaml ]] && continue
-    diff -r -x VERSION -x MANIFEST "$root/$path" "$repo/$path" > /dev/null || fail "$path differs from the build"
+    diff -r -x VERSION -x MANIFEST -x actions.lock "$root/$path" "$repo/$path" > /dev/null || fail "$path differs from the build"
 done < "$root/SYNC"
 [[ -x "$repo/build/scripts/check-build.sh" ]] || fail "the scripts are not executable"
 # each synced file says near its top that it's managed by the build, to discourage editing a copy
@@ -115,6 +115,47 @@ touch "$repo/build/removed.mk"
 BUILD_SOURCE="$root" "$repo/build/scripts/update-build.sh" v0.0.0-test > /dev/null
 [[ ! -e "$repo/build/removed.mk" ]] || fail "a file the build no longer has was kept"
 "$repo/build/scripts/check-build.sh" || fail "the check failed after removing a file"
+
+echo "--- sync the lockfile entries of the synced workflows"
+lockfile=.github/workflows/actions.lock
+synced_workflows() {
+    grep -E '^\.github/workflows/[^/]+\.ya?ml$' "$root/SYNC"
+}
+[[ -f "$root/$lockfile" ]] || fail "the build has no $lockfile"
+# each synced workflow is locked by the build, extract fails for one that isn't
+synced_workflows | xargs "$root/build/scripts/actions-lock.pl" extract "$root/$lockfile" > "$repo/expected.lock" || fail "a synced workflow is not locked in $lockfile"
+# the lockfile is printed as `gh actions-lock` writes it
+sed -n "s/^    '\(.*\)':.*$/\1/p" "$root/$lockfile" | grep '^\.github/workflows/' \
+    | xargs "$root/build/scripts/actions-lock.pl" extract "$root/$lockfile" \
+    | cmp -s - "$root/$lockfile" || fail "the build's $lockfile is not printed as it is"
+grep -v "^#" "$repo/build/actions.lock" | cmp -s <(grep -v "^#" "$repo/expected.lock") - || fail "build/actions.lock is not the build's entries of the synced workflows"
+[[ ! -e "$repo/$lockfile" ]] || fail "$lockfile was created in a repository without one"
+"$repo/build/scripts/check-build.sh" > /dev/null || fail "the check failed in a repository without a lockfile"
+
+echo "--- sync the lockfile entries into the repository's lockfile, keeping those of its own workflows"
+# the build's own lint workflow is one of the repository's own, locked by it, and a workflow synced
+# from the previous build that this one doesn't sync
+sed "s|\.github/workflows/lint\.yaml|.github/workflows/removed.yaml|" "$root/$lockfile" > "$repo/removed.lock"
+"$root/build/scripts/actions-lock.pl" extract "$repo/removed.lock" .github/workflows/removed.yaml > "$repo/removed-only.lock"
+"$root/build/scripts/actions-lock.pl" extract "$root/$lockfile" .github/workflows/lint.yaml > "$repo/own.lock"
+"$root/build/scripts/actions-lock.pl" merge "$repo/own.lock" "$repo/removed-only.lock" > "$repo/$lockfile"
+touch "$repo/.github/workflows/removed.yaml"
+echo "0000000000000000000000000000000000000000000000000000000000000000  .github/workflows/removed.yaml" >> "$repo/build/MANIFEST"
+BUILD_SOURCE="$root" "$repo/build/scripts/update-build.sh" v0.0.0-test > /dev/null
+grep -qF "'.github/workflows/lint.yaml':" "$repo/$lockfile" || fail "the entries of the repository's own workflow were removed"
+grep -qF "removed.yaml" "$repo/$lockfile" && fail "the entries of a workflow the build no longer syncs were kept"
+synced_workflows | xargs "$root/build/scripts/actions-lock.pl" extract "$repo/$lockfile" | cmp -s - "$repo/expected.lock" \
+    || fail "$lockfile doesn't have the build's entries of the synced workflows"
+"$repo/build/scripts/check-build.sh" || fail "the check failed with the repository's own workflow locked"
+"$root/build/scripts/actions-lock.pl" extract "$repo/$lockfile" .github/workflows/lint.yaml \
+    | cmp -s - <("$root/build/scripts/actions-lock.pl" extract "$root/$lockfile" .github/workflows/lint.yaml) \
+    || fail "the entries of the repository's own workflow changed"
+
+echo "--- check a changed lockfile entry of a synced workflow"
+sed -i.bak "s/^\(        commit: 'sha1-\)[0-9a-f]/\10/" "$repo/$lockfile" && rm "$repo/$lockfile.bak"
+if "$repo/build/scripts/check-build.sh" > /dev/null; then fail "the check passed with a changed lockfile entry"; fi
+BUILD_SOURCE="$root" "$repo/build/scripts/update-build.sh" v0.0.0-test > /dev/null
+"$repo/build/scripts/check-build.sh" || fail "the check failed after syncing the lockfile again"
 
 echo "--- sync refuses paths outside the repository"
 echo "0000000000000000000000000000000000000000000000000000000000000000  ../outside" >> "$repo/build/MANIFEST"

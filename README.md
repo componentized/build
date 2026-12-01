@@ -11,11 +11,13 @@ Makefile                   repository-owned: settings, `include build/build.mk`,
 build/                     synced, never edited in the repository
   VERSION                  the release synced, e.g. v0.2.0
   MANIFEST                 a checksum of each synced file, checked by `make check-build`
+  actions.lock             the lockfile entries of the synced workflows, see Locking workflows
   build.mk                 the targets every repository has, includes the other make files
   tools.mk wit.mk components.mk publish.mk sync.mk pinned.jq local.jq completions.jq
   tools/Cargo.toml         the tools the build provides, see Tools
   scripts/                 publish.sh, bump-version.sh, update-build.sh, ...
 .github/workflows/         ci.yaml, bump-version.yaml, release.yaml, update-build.yaml: synced
+  actions.lock             optional, the lockfile: the synced workflows' entries are synced, its own workflows' are its own
 tools/Cargo.toml           repository-owned and optional, the repository's own tools and overrides, bumped by dependabot
 ```
 
@@ -33,7 +35,13 @@ The versions of the tools the build provides come with it, see [Tools](#tools). 
 
 ### Drift
 
-Each synced file starts with a `Managed by componentized/build` header, so it reads as one not to edit in the repository. The CI workflow runs `build/scripts/check-build.sh` first, which fails when a synced file was changed or removed, or a file was added to `build/`. Fix the build here rather than in the repository, so the repositories don't drift apart again.
+Each synced file starts with a `Managed by componentized/build` header, so it reads as one not to edit in the repository. The CI workflow runs `build/scripts/check-build.sh` first, which fails when a synced file was changed or removed, a file was added to `build/`, or the lockfile entries of the synced workflows, when the repository has a lockfile, differ from the build's. Fix the build here rather than in the repository, so the repositories don't drift apart again.
+
+### Locking workflows
+
+The build locks the actions of its workflows in a [workflow lockfile](https://gh.io/actions-lockfile), `.github/workflows/actions.lock`, written by [`gh actions-lock`](https://github.com/github/gh-actions-lock), so every action they run, and the actions it runs in turn, is pinned to the commit reviewed here. `make update-build` syncs the entries of the synced workflows from the build's lockfile into `build/actions.lock`, and, when the repository has a lockfile, merges them into it: the entries of the previous build's workflows are replaced, those of the repository's own workflows are kept. A repository without a lockfile doesn't lock its workflows, the update doesn't create one, and `make check-build` doesn't check it. A workflow the repository doesn't lock runs as before, a lockfile can lock some workflows and not others.
+
+To lock its workflows, the repository runs `gh actions-lock`, then `make update-build` to lock the synced workflows as the build does. To lock only its own workflows, it runs `gh actions-lock` with their paths, e.g. `gh actions-lock .github/workflows/docs.yaml`, which leaves the entries of the other workflows as they are. A run without paths, of every workflow, locks the synced workflows too, which is fine while it leaves their entries as the build locked them. An action the repository and the build both use at the same ref, e.g. `actions/checkout@v7.0.1`, has one entry, the build's. `--relock`, or dependabot bumping a synced workflow, changes the build's entries, which `make check-build` fails on, `make update-build` puts them back.
 
 ## Settings
 
@@ -143,13 +151,13 @@ This repository is built by its own build, with the synced workflows, like any o
 | [`test-hello-plug`](components/test-hello-plug/) | the three plugged together with `wac plug`, run by `make test-integration` with wasmtime |
 | [`crates/cli`](crates/cli/) | `componentized-build`, the cli that updates a repository's dependencies, see [Updating a dependency](#updating-a-dependency), built for each platform, smoke tested with [`scripts/smoke-test-cli.sh`](scripts/smoke-test-cli.sh), checked with `cargo publish --dry-run`, and installed as a local tool, `$(COMPONENTIZED_BUILD)`, run by `make test-integration` |
 
-`make test` also runs [`test/sync-test.sh`](test/sync-test.sh), which syncs the build into a new repository and checks the drift check. The `Lint` workflow runs shellcheck. As the source of the build rather than a copy of it, this repository has no `build/VERSION` or `build/MANIFEST`: `make check-build` passes, and the `Update build` workflow skips it.
+`make test` also runs [`test/sync-test.sh`](test/sync-test.sh), which syncs the build into a new repository and checks the drift check, and that each synced workflow is locked in `.github/workflows/actions.lock`. The `Lint` workflow runs shellcheck, and `gh actions-lock --verify`, which checks every workflow's lockfile entries, the `Lint` workflow's own too, against the actions upstream. As the source of the build rather than a copy of it, this repository has no `build/VERSION` or `build/MANIFEST`: `make check-build` passes, and the `Update build` workflow skips it.
 
 Pushes to main and tags go through publishing with nothing to publish, and the release of a tag is drafted with `components.tar` and the cli archives. The release workflow publishes the `componentized-build-cli` crate, the cli every repository gets as a tool, at the version `build/tools/Cargo.toml` pins. crates.io's trusted publishing only applies to a crate that exists, so its first version was published by hand.
 
 ## Changing the build
 
-Change the files here, and check them with `make`. A new synced file starts with the `Managed by componentized/build` header the others have, in its comment syntax and after a shebang, checked by `test/sync-test.sh`. Then try the change in a repository before releasing it:
+Change the files here, and check them with `make`. After changing an action a workflow uses, run `gh actions-lock` to update `.github/workflows/actions.lock`, dependabot updates it with each bump. A new synced file starts with the `Managed by componentized/build` header the others have, in its comment syntax and after a shebang, checked by `test/sync-test.sh`. Then try the change in a repository before releasing it:
 
 ```sh
 BUILD_SOURCE=../build make update-build
