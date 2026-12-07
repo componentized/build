@@ -11,7 +11,7 @@ members = [
 version = "0.1.7-dev"
 
 [workspace.dependencies]
-wit-bindgen = "0.63.0"
+wit-bindgen = "0.64.0"
 
 [profile.release]
 opt-level = "s"
