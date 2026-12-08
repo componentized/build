@@ -48,7 +48,7 @@ componentized-constants-cli = "=0.2.1"
 componentized-static-config-cli = "=0.3.1"
 wac-cli = "=0.12.0"
 wasm-opt = "=0.133.0"
-wasm-tools = "=1.263.0"
+wasm-tools = "=1.264.0"
 wkg = "=0.16.3"
 
 # not a member of the repository's workspace
