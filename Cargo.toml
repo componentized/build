@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.7"
+version = "0.1.8-dev"
 
 [workspace.dependencies]
 wit-bindgen = "0.64.0"
