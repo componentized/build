@@ -19,6 +19,9 @@ COMPONENT_OPTIMIZE := true
 # brings in, its debug build keeps them, see CHECK_COMPONENTS_SKIP in build/components.mk
 CHECK_COMPONENTS_SKIP := test-greeter-wasip2 test-greeter-wasip3
 
+# the WASI version of the components' WIT, wasi-libc imports 0.3.2
+WASI_LIBC_WASI_VERSION := 0.3.0
+
 include build/build.mk
 
 test: test-sync check-components validate-components
