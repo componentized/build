@@ -1,4 +1,4 @@
-package componentized:build@0.1.8;
+package componentized:build@0.1.9-dev;
 
 world imports {
     import greeter;
