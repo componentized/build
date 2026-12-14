@@ -121,7 +121,7 @@ case "$kind" in
             else
                 wasi_libc=$(jq -n --arg version "$(sed -n 's/^wasi-libc: //p' "${WASI_SDK_PATH}/VERSION")" --arg sdk "$sdk_version" '{
                     version: $version,
-                    description: "the experimental-coop-threads sysroot of wasi-sdk \($sdk)"
+                    description: "the sysroot of wasi-sdk \($sdk)"
                 }')
             fi
         elif [[ "$target" == wasm32-wasi* ]]; then

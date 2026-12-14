@@ -158,7 +158,7 @@ ifneq ($(filter wasm32-wasip3,$(COMPONENT_TARGETS)),)
 
 # wasi-sdk, for its experimental sysroot with a wasi-libc built for component model cooperative
 # threads, see build/components.mk. Installed with the tools, set WASI_SDK_PATH to use an existing install.
-WASI_SDK_VERSION := 34.0
+WASI_SDK_VERSION := 35.0
 WASI_SDK_HOST := $(or $(word 2,$(subst :, ,$(filter $(shell rustc --print host-tuple):%,aarch64-apple-darwin:arm64-macos x86_64-apple-darwin:x86_64-macos aarch64-unknown-linux-gnu:arm64-linux x86_64-unknown-linux-gnu:x86_64-linux))),unsupported-host)
 WASI_SDK_DIR := $(abspath $(TOOLS_DIR))/wasi-sdk-$(WASI_SDK_VERSION)
 WASI_SDK_PATH ?= $(WASI_SDK_DIR)
@@ -184,7 +184,7 @@ WASI_LIBC_WASI_VERSION ?=
 
 ifeq ($(WASI_LIBC_VERSION),)
 
-WASI_SYSROOT := $(WASI_SDK_PATH)/share/wasi-sysroot/experimental-coop-threads
+WASI_SYSROOT := $(WASI_SDK_PATH)/share/wasi-sysroot
 WASI_LIBC :=
 
 else
