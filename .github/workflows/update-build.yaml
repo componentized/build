@@ -57,7 +57,7 @@ jobs:
       - name: Create custodian app token
         if: steps.release.outputs.version != steps.release.outputs.current
         id: app-token
-        uses: actions/create-github-app-token@v3.4.0
+        uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ secrets.CUSTODIAN_CLIENT_ID }}
           private-key: ${{ secrets.CUSTODIAN_PRIVATE_KEY }}
