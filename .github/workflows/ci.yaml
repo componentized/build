@@ -29,7 +29,7 @@ jobs:
       - name: Check build
         # the files synced from componentized/build are unchanged, see build/README.md
         run: build/scripts/check-build.sh
-      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
       - name: Read settings
         id: settings
         run: echo "cli=$( make -s print-CLI_BIN )" >> "${GITHUB_OUTPUT}"
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
       - name: Cache tools
         # the tools installed here, with a read only GITHUB_TOKEN, are restored by the publish job,
         # which doesn't install them with its token that can write. Saved once the job succeeds.
@@ -144,7 +144,7 @@ jobs:
       CLI_BIN: ${{ needs.settings.outputs.cli }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
         with:
           target: ${{ matrix.target }}
       - name: Install musl
@@ -279,7 +279,7 @@ jobs:
         if: env.DRY_RUN == 'true'
         run: echo "::notice::a dry run, the repository variable DRY_RUN is true, nothing is published"
       - uses: actions/checkout@v7.0.1
-      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
       - name: Restore tools
         # installed by the build job, so the tools aren't downloaded, or built, where the GITHUB_TOKEN
         # can write and OIDC tokens can be requested. The key must match the build job's.
