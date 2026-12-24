@@ -24,7 +24,7 @@ wasmtime-cli = ["wasmtime"]
 wasmtime = ["completion"]
 
 [dependencies]
-wasmtime-cli = "=51.0.1"
+wasmtime-cli = "=51.0.2"
 
 # not a member of the repository's workspace
 [workspace]
