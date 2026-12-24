@@ -50,7 +50,7 @@ jobs:
           echo "version=${VERSION}" >> "${GITHUB_OUTPUT}"
         env:
           VERSION: ${{ inputs.version }}
-      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.1
+      - uses: actions-rust-lang/setup-rust-toolchain@v2.0.2
       - name: Install tools
         run: |
           make tools
