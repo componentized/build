@@ -535,6 +535,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "digest-io"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2de63d600bc7fab91180bc17385f29b342468dc8ef2af09dceba450a293de3da"
+dependencies = [
+ "digest",
+]
+
+[[package]]
 name = "displaydoc"
 version = "0.2.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2694,14 +2703,15 @@ dependencies = [
 
 [[package]]
 name = "wasm-pkg-client"
-version = "0.16.3"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "053cc2586c59927432fe44f515413c55f4f389c2a04f5389fc4c22870d84a37d"
+checksum = "78a7fa0a087b6f25b434ad6907053f98d7ee12a8a4691e1f9f378e9a6a84d4af"
 dependencies = [
  "anyhow",
  "async-trait",
  "base64 0.23.1",
  "bytes",
+ "digest-io",
  "docker_credential",
  "etcetera",
  "futures-util",
@@ -2727,9 +2737,9 @@ dependencies = [
 
 [[package]]
 name = "wasm-pkg-common"
-version = "0.16.3"
+version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "838aa23a78c6f7dee84e848a06aabf12aa206d500cf188bb009bd44799dafd18"
+checksum = "13c99c102813f89f6b9789c1044d64dd7d4b9a6d9cdb415fd1c605042120a6bb"
 dependencies = [
  "anyhow",
  "base16ct",
